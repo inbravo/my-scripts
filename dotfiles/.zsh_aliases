@@ -29,5 +29,7 @@ alias du='du -sh'
 # ---------------------------------------------------------------
 # VPN - GlobalProtect
 # ---------------------------------------------------------------
-alias vpn-start="launchctl load /Library/LaunchAgents/com.paloaltonetworks.gp.pangp*"
-alias vpn-stop="launchctl unload /Library/LaunchAgents/com.paloaltonetworks.gp.pangp*"
+alias vpn-start="bash /Users/inbravo/GitHub/my-scripts/network/vpn.sh start"
+alias vpn-stop="bash /Users/inbravo/GitHub/my-scripts/network/vpn.sh stop"
+alias vpn-fix="bash /Users/inbravo/GitHub/my-scripts/network/vpn.sh fix"
+alias vpn-status="bash /Users/inbravo/GitHub/my-scripts/network/vpn.sh status"
