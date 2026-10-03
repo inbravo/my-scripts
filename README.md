@@ -1,6 +1,6 @@
 # my-scripts
 
-A personal collection of day-to-day shell scripts and dotfiles, version-controlled and symlinked into the system for easy management across machines.
+A collection of day-to-day shell scripts and dotfiles, version-controlled and symlinked into the system for easy management across machines.
 
 ---
 
