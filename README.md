@@ -8,115 +8,158 @@ A collection of day-to-day shell scripts and dotfiles, version-controlled and sy
 
 ```
 my-scripts/
-├── dotfiles/           # Shell config files (symlinked to ~/)
-│   ├── .zprofile       # PATH, JAVA_HOME, Homebrew, Python, Hadoop env vars
-│   ├── .zshrc          # Conda init (managed by conda init)
-│   ├── .zsh_aliases    # Custom shell aliases
-│   ├── .bash_profile   # Conda init for Bash
-│   ├── .profile        # LM Studio, Rust env
-│   └── .gitconfig      # Git identity, LFS, global gitignore
-├── shell/              # Shell productivity scripts
-├── git/                # Git helpers
-├── dev/                # Docker and development tooling
-├── system/             # macOS system maintenance
-├── network/            # VPN and network utilities
-├── utils/              # General-purpose utilities
-├── Makefile            # Install / uninstall / list commands
+├── dotfiles/               # Shell config files (symlinked to ~/)
+│   ├── .zprofile           # PATH, JAVA_HOME, Homebrew, Python, env vars
+│   ├── .zshrc              # Shell init
+│   ├── .zsh_aliases        # Custom shell aliases
+│   ├── .bash_profile       # Bash init
+│   ├── .profile            # LM Studio, Rust env
+│   └── .gitconfig          # Git identity, LFS, global gitignore
+├── shell/                  # Shell productivity scripts
+├── git/                    # Git helpers
+├── dev/                    # Docker and development tooling
+├── system/                 # macOS system maintenance
+├── network/                # VPN and network utilities
+├── utils/                  # General-purpose utilities
+├── Brewfile                # Homebrew packages, casks, VS Code extensions, npm globals
+├── requirements-core.txt   # Top-level Python packages
+├── requirements.txt        # Full pip freeze snapshot (all deps pinned)
+├── bootstrap.sh            # One-shot setup script for a fresh Mac
+├── Makefile                # Dotfile install / uninstall / list commands
 └── .gitignore
 ```
 
 ---
 
-## Setup on a new machine
+## Bootstrap a new Mac
 
-### 1. Clone the repo
+One command sets up everything — Homebrew, all packages, dotfiles, and Python packages:
 
 ```bash
 git clone https://github.com/inbravo/my-scripts.git ~/GitHub/my-scripts
 cd ~/GitHub/my-scripts
+bash bootstrap.sh
 ```
 
-### 2. Symlink dotfiles to your home directory
+### What `bootstrap.sh` does
+
+| Step | What happens |
+|---|---|
+| 1. Xcode CLT | Checks for Xcode Command Line Tools; prompts to install if missing |
+| 2. Homebrew | Installs Homebrew if not present |
+| 3. Brewfile | Runs `brew bundle install` — installs all formulae, casks, VS Code extensions, npm globals |
+| 4. Python 3.13 | Checks if Python 3.13 is installed; warns if not (manual install required) |
+| 5. pip packages | Installs core Python packages from `requirements-core.txt` |
+| 6. Dotfiles | Symlinks `.zshrc`, `.zprofile`, `.zsh_aliases`, `.gitconfig` into `~/`, backing up any existing files as `*.bak` |
+
+After bootstrap completes, open a new terminal or run:
 
 ```bash
-make install-dotfiles
+source ~/.zshrc
 ```
 
-This will:
-- Symlink each file in `dotfiles/` to `~/`
-- Back up any existing file as `~/<filename>.bak` before replacing it
+### Python 3.13 (manual step)
 
-Reload your shell after:
+Python 3.13 is installed via the official installer, not Homebrew. Download it from:
 
-```bash
-source ~/.zprofile
+```
+https://www.python.org/downloads/
 ```
 
-### 3. Symlink scripts to `/usr/local/bin` (makes them globally callable)
+Then re-run `bootstrap.sh` — the pip step will pick it up automatically.
+
+---
+
+## What gets installed
+
+### Homebrew formulae
+
+| Package | Purpose |
+|---|---|
+| `gh` | GitHub CLI |
+| `tree` | Directory tree viewer |
+| `pandoc` | Document format converter |
+| `poppler` | PDF rendering library |
+| `node` | Node.js runtime |
+| `python@3.11` | Python 3.11 (Homebrew-managed) |
+| `databricks` | Databricks CLI |
+
+### Homebrew casks (GUI apps)
+
+| App | Purpose |
+|---|---|
+| `claude-code` | Anthropic Claude Code CLI |
+| `copilot-cli` | GitHub Copilot CLI |
+| `libreoffice` | Office suite |
+
+### npm global packages
+
+| Package | Purpose |
+|---|---|
+| `@mermaid-js/mermaid-cli` | Mermaid diagram renderer |
+| `grunt-cli` | Grunt task runner CLI |
+| `md-to-pdf` | Markdown to PDF converter |
+| `pptxgenjs` | PowerPoint generation |
+
+### Core Python packages
+
+| Package | Purpose |
+|---|---|
+| `anthropic` | Anthropic Claude SDK |
+| `crewai` | Multi-agent AI framework |
+| `langchain-*` | LangChain ecosystem |
+| `boto3` | AWS SDK |
+| `ibis-framework` | Portable dataframe API |
+| `pyspark` | Apache Spark |
+| `dbt-duckdb` | dbt with DuckDB |
+| `fastapi` | Web API framework |
+| `pypdf`, `python-pptx`, `mammoth` | Document processing |
+| `ipykernel` | Jupyter kernel |
+
+> Full pinned snapshot of all 361 packages (including transitive deps) is in `requirements.txt`.
+
+---
+
+## Keeping your setup in sync
+
+### After installing a new Homebrew package
 
 ```bash
-sudo make install-scripts
+brew bundle dump --force   # regenerates Brewfile from current state
+git add Brewfile && git commit -m "Add <package> to Brewfile"
 ```
 
-After this you can call any script by name from anywhere, e.g.:
+### After installing new Python packages
 
 ```bash
-vpn start
-docker-cleanup
-brew-update
-git-cleanup
-```
-
-### 4. Install everything in one command
-
-```bash
-sudo make install
+pip3 list --not-required --format=freeze > requirements-core.txt   # top-level only
+pip3 freeze > requirements.txt                                      # full snapshot
+git add requirements*.txt && git commit -m "Update Python requirements"
 ```
 
 ---
 
-## Editing dotfiles
+## Dotfiles
 
-Because the files in `~/` are symlinks pointing into this repo, you can edit them in either location — they are the same file.
+Because files in `~/` are symlinks pointing into this repo, edits in either location affect the same file.
 
-**Preferred:** edit directly in the repo so git context is obvious:
+**Preferred:** edit in the repo so git context is obvious:
 
 ```
 ~/GitHub/my-scripts/dotfiles/.zsh_aliases
 ```
 
-Then commit:
+Then reload your shell:
 
 ```bash
-cd ~/GitHub/my-scripts
+reload
+```
+
+And commit:
+
+```bash
 git add dotfiles/.zsh_aliases
 git commit -m "Add new alias"
-```
-
-> **Never edit `.zshrc` or `.bash_profile` manually** — those are managed by `conda init` and will be rewritten by Conda when you run `conda init`.
-
----
-
-## Adding a new script
-
-1. Create the script in the appropriate folder:
-
-```bash
-touch shell/my-script.sh
-chmod +x shell/my-script.sh
-```
-
-2. Symlink it to `/usr/local/bin`:
-
-```bash
-sudo make install-scripts
-```
-
-3. Commit it:
-
-```bash
-git add shell/my-script.sh
-git commit -m "Add my-script"
 ```
 
 ---
@@ -143,3 +186,22 @@ git commit -m "Add my-script"
 | `brew-update` | `system/` | Update and upgrade all Homebrew packages |
 | `vpn` | `network/` | Start / stop GlobalProtect VPN (`vpn start`, `vpn stop`) |
 | `find-large-files` | `utils/` | List top 20 largest files in a directory |
+
+---
+
+## Shell aliases reference
+
+| Alias | Command | Description |
+|---|---|---|
+| `ll` | `ls -ltr` | Long list, sorted by time |
+| `la` | `ls -lAh` | Long list, show hidden files |
+| `..` / `...` | `cd ..` / `cd ../..` | Quick directory navigation |
+| `bup` | `brew update && upgrade && cleanup` | Full Homebrew update |
+| `bls` | `brew list` | List installed packages |
+| `cls` | `clear` | Clear terminal |
+| `reload` | `source ~/.zprofile && ~/.zshrc` | Reload shell config |
+| `myip` | `curl -s ifconfig.me` | Show public IP |
+| `ports` | `lsof -i -P \| grep LISTEN` | Show listening ports |
+| `vpn-start/stop/fix/status` | — | GlobalProtect VPN control |
+| `python` | `python3` | Use python3 as default |
+| `ollama-logs` | `tail -f ~/.ollama/logs/server.log` | Stream Ollama server logs |

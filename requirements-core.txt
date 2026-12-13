@@ -1,0 +1,54 @@
+# Core Python packages (top-level, manually installed)
+# Full dependency snapshot: requirements.txt
+# Install: pip3 install -r requirements-core.txt
+
+# AI / LLM
+anthropic
+crewai
+langchain-community
+langchain-chroma
+langchain-mcp-adapters
+langchain-ollama
+langchain-text-splitters
+
+# AWS
+boto3
+
+# Data & analytics
+ibis-framework
+pyspark
+dbt-duckdb
+dbt-metricflow
+dbldatagen
+dbdemos
+pyarrow-hotfix
+xlrd
+
+# Web & APIs
+fastapi
+uvloop
+httptools
+watchfiles
+
+# Document processing
+pypdf
+python-pptx
+spire-presentation
+mammoth
+markitdown
+msoffcrypto-tool
+reportlab
+weasyprint
+Markdown
+
+# Notebook & dev
+ipykernel
+hatch
+pytest-asyncio
+
+# Utilities
+beautifulsoup4
+posthog
+linkify-it-py
+zopfli
+brotli
