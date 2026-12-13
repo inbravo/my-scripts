@@ -33,3 +33,13 @@ alias vpn-start="bash /Users/inbravo/GitHub/my-scripts/network/vpn.sh start"
 alias vpn-stop="bash /Users/inbravo/GitHub/my-scripts/network/vpn.sh stop"
 alias vpn-fix="bash /Users/inbravo/GitHub/my-scripts/network/vpn.sh fix"
 alias vpn-status="bash /Users/inbravo/GitHub/my-scripts/network/vpn.sh status"
+
+# ---------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------
+alias python='python3'
+
+# ---------------------------------------------------------------
+# Ollama
+# ---------------------------------------------------------------
+alias ollama-logs='tail -f ~/.ollama/logs/server.log'
